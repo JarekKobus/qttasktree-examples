@@ -10,27 +10,27 @@ Instead of constructing an imperative graph of states, events, and custom transi
 
 ## Key Differences vs. QStateMachine
 
-- **Code footprint:** 105 lines of clean C++ vs. 199 lines in the `QStateMachine` version (nearly 2x shorter).
-- **Zero routing boilerplate:** Replaces custom event/transition subclasses with a plain `Storage<int>` index updated in `QSyncTask`.
-- **Declarative concurrency:** Replaces nested `QParallelAnimationGroup` and `QSequentialAnimationGroup` trees with `For (iterator) >> Do { parallel, ... }`.
+- **Code footprint:** 93 lines of clean C++ vs. 199 lines in the `QStateMachine` version (more than 2x shorter).
+- **Zero routing boilerplate:** Replaces custom event/transition subclasses with a plain `Storage<int>` index updated in `QSyncTask(selectRandomState)`.
+- **Declarative concurrency:** Replaces nested `QParallelAnimationGroup` and `QSequentialAnimationGroup` trees with a `Group { parallel, ... }` block running four reusable `animateBlockTask` subtrees.
 - **Reusable task adapter:** Wraps `QPropertyAnimation` into a `PropertyAnimationTask` via an 8-line `PropertyAnimationTaskAdapter`.
 
 ## Choreography Structure
 
-Separating task setup handlers (`onSync`, `onTimeoutSetup`, `onAnimationSetup`) from the tree definition keeps the execution flow self-documenting:
+Separating the reusable subtree factory (`animateBlockTask`) and state selection (`selectRandomState`) keeps the execution flow self-documenting:
 
 ```cpp
 const Group choreography {
     lastState,
     Forever {
         timeoutTask(1250ms, DoneResult::Success),
-        QSyncTask(onSync),
-        For (iterator) >> Do {
+        QSyncTask(selectRandomState),
+        Group {
             parallel,
-            Group {
-                QTimeoutTask(onTimeoutSetup, DoneResult::Success),
-                PropertyAnimationTask(onAnimationSetup)
-            }
+            animateBlockTask(0, 200ms),
+            animateBlockTask(1, 150ms),
+            animateBlockTask(2, 100ms),
+            animateBlockTask(3, 0ms)
         }
     }
 };
