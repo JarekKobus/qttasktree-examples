@@ -61,7 +61,7 @@ int main(int argc, char *argv[])
         scene.addItem(blocks[i]);
     }
 
-    Storage<int> lastState;
+    const Storage<int> lastState;
 
     const auto selectRandomState = [lastState, count = states.size()] {
         int next = *lastState;
