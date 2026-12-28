@@ -10,10 +10,10 @@ Runnable C++17 examples demonstrating declarative task composition with **QtTask
 ## Building
 
 ```bash
-git clone https://github.com
-cd qttasktree-examples
-cmake -B build
-cmake --build build
+git clone https://github.com/JarekKobus/qttasktree-examples.git
+mkdir qttasktree-examples-build && cd qttasktree-examples-build
+/path/to/Qt/6.11.x/<compiler>/bin/qt-cmake ../qttasktree-examples
+cmake --build . --parallel
 ```
 
 ## Examples
